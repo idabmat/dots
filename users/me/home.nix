@@ -568,6 +568,13 @@ in
           hunk = "${hunk-src}/packages/hunk/skills/hunk-review/SKILL.md";
         };
       settings = {
+        compaction = {
+          auto = false;
+          keep = {
+            tokens = 15000;
+          };
+          buffer = "15%";
+        };
         provider = {
           "llama.cpp" = {
             npm = "@ai-sdk/openai-compatible";
