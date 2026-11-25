@@ -550,6 +550,9 @@ in
             Authorization = "Bearer {env:LINEAR_API_KEY}";
           };
         };
+        appsignal = {
+          url = "https://appsignal.com/api/mcp";
+        };
       };
     };
     opencode = {
