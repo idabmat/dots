@@ -578,21 +578,28 @@ in
           };
           buffer = "15%";
         };
-        provider = {
+        providers = {
+          # The local endpoint is available when the opt-in llama-cpp service is enabled.
           "llama.cpp" = {
-            npm = "@ai-sdk/openai-compatible";
+            package = "@opencode/ai/providers/openai-compatible";
             name = "llama.cpp (local)";
-            options = {
+            settings = {
               # Must match services.llama-cpp.settings.port in hosts/nixtab.
               baseURL = "http://127.0.0.1:9931/v1";
             };
             models = {
-              "qwen3.8-27b" = {
-                name = "Qwen3.8 27B UD-Q3_K_XL + DFlash2 (local)";
+              # Must match services.llama-cpp.settings.alias.
+              "gemma-4-26b-a4b" = {
+                name = "Gemma 4 26B-A4B QAT UD-Q4_K_XL (local)";
+                capabilities = {
+                  tools = true;
+                  input = [ "text" ];
+                  output = [ "text" ];
+                };
                 limit = {
                   # Must match services.llama-cpp.settings.ctx-size.
                   context = 131072;
-                  output = 16384;
+                  output = 8192;
                 };
               };
             };
