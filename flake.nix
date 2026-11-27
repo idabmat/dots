@@ -10,7 +10,7 @@
     };
     expert = {
       url = "github:elixir-lang/expert";
-      # inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     hyprland = {
       url = "github:hyprwm/Hyprland";
