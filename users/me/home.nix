@@ -695,6 +695,47 @@ in
     };
   };
 
+  systemd.user.services.comfyui = {
+    Unit.Description = "ComfyUI";
+    # No WantedBy: start explicitly when needed and stop to release model memory.
+    Service = {
+      ExecStart = lib.escapeShellArgs [
+        (lib.getExe pkgs.comfyui)
+        "--listen=0.0.0.0"
+        "--port=8188"
+        # The legacy Manager UI includes its server-side Model Manager panel.
+        "--enable-manager-legacy-ui"
+        "--preview-method=auto"
+        "--disable-partner-nodes"
+        # gfx1151 / PyTorch 2.15 / ROCm 7.2: FP32 SDPA fails with
+        # hipErrorNotSupported in Qwen3 prompt encoding. This selects basic
+        # attention for small inputs and split attention for diffusion, on GPU.
+        "--use-split-cross-attention"
+        # Store Qwen3 weights in FP8 (~3.75 GiB); compute uses manual casting.
+        "--fp8_e4m3fn-text-enc"
+        # Soft cache headroom for the desktop and shared CPU/GPU memory.
+        "--cache-ram"
+        "6"
+        "8"
+      ];
+      Environment = [
+        "HIP_VISIBLE_DEVICES=0"
+        # The nixpkgs patch defaults all persistent data to XDG_DATA_HOME/comfyui.
+        "XDG_DATA_HOME=${config.xdg.dataHome}"
+        "XDG_CACHE_HOME=${config.xdg.cacheHome}/comfyui"
+        "PATH=${
+          lib.makeBinPath [
+            pkgs.git
+            pkgs.coreutils
+          ]
+        }"
+      ];
+      CacheDirectory = "comfyui";
+      Restart = "always";
+      RestartSec = 5;
+    };
+  };
+
   services = {
     gpg-agent = {
       enable = true;

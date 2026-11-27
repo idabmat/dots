@@ -18,6 +18,23 @@
         ashell = prev.ashell.overrideAttrs (old: {
           buildInputs = (old.buildInputs or [ ]) ++ [ final.aws-lc ];
         });
+        # Shared with the Home Manager user service; uses this host's ROCm PyTorch.
+        comfyui =
+          (prev.comfyui.override {
+            extraPackages = ps: [
+              (ps.comfyui-manager.overrideAttrs (old: {
+                # Nix owns Python dependencies; Manager manages downloaded assets.
+                postPatch = (old.postPatch or "") + ''
+                  substituteInPlace comfyui_manager/prestartup_script.py \
+                    --replace-fail 'pip_fixer.fix_broken()' '# Python dependencies are managed by Nix.'
+                '';
+              }))
+            ];
+          }).overrideAttrs
+            (old: {
+              # 0.45.4 otherwise overrides the FP8 CLI choice with Klein's file dtype.
+              patches = (old.patches or [ ]) ++ [ ./comfyui-klein-fp8.patch ];
+            });
       })
     ];
   };

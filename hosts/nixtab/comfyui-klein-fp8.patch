@@ -1,0 +1,18 @@
+diff --git a/comfy/text_encoders/flux.py b/comfy/text_encoders/flux.py
+--- a/comfy/text_encoders/flux.py
++++ b/comfy/text_encoders/flux.py
+@@ -197,7 +197,13 @@ def klein_te(dtype_llama=None, llama_quantization_metadata=None, model_type="qwen3_4b"):
+             if llama_quantization_metadata is not None:
+                 model_options = model_options.copy()
+                 model_options["quantization_metadata"] = llama_quantization_metadata
+-            if dtype_llama is not None:
++            # The detected checkpoint dtype must not override explicit FP8
++            # storage for an unquantized encoder. Preserve quantized loaders'
++            # existing dtype selection.
++            if dtype_llama is not None and (
++                llama_quantization_metadata is not None
++                or dtype not in (torch.float8_e4m3fn, torch.float8_e5m2)
++            ):
+                 dtype = dtype_llama
+             super().__init__(device=device, dtype=dtype, name=model_type, model_options=model_options, clip_model=model)
+     return Flux2TEModel_
