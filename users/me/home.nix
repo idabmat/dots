@@ -48,37 +48,56 @@ in
       enableZshIntegration = true;
     };
     packages = with pkgs; [
+      # System and file utilities
+      nautilus
       ps
       unzip
+
+      # Authentication
       yubikey-manager
       yubioath-flutter
+
+      # Communication
       slack
-      wl-clipboard
-      cliphist
+
+      # Clipboard and emoji
       bemoji
-      mplayer
-      imv
+      cliphist
+      wl-clipboard
+
+      # Media and graphics
       gimp
-      pavucontrol
-      brightnessctl
-      playerctl
-      rose-pine-cursor
-      kdePackages.qtwayland
-      kdePackages.qt6ct
-      adw-gtk3
-      adwaita-icon-theme
-      noto-fonts
-      nerd-fonts.caskaydia-cove
-      nautilus
-      slurp
+      imv
+      mplayer
+
+      # Screenshots and screen recording
       grim
       kooha
-      swaynotificationcenter
+      slurp
+
+      # Hardware and media controls
       bluetui
-      iio-hyprland
-      wvkbd
-      nwg-drawer
+      brightnessctl
+      pavucontrol
+      playerctl
+
+      # Desktop and touch input
       hyprgrass.packages.${pkgs.stdenv.hostPlatform.system}.default
+      iio-hyprland
+      nwg-drawer
+      swaynotificationcenter
+      wvkbd
+
+      # Themes, fonts, and Qt integration
+      adw-gtk3
+      adwaita-icon-theme
+      kdePackages.qt6ct
+      kdePackages.qtwayland
+      nerd-fonts.caskaydia-cove
+      noto-fonts
+      rose-pine-cursor
+
+      # Virtualization
       quickemu
     ];
     pointerCursor = {
