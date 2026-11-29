@@ -10,6 +10,16 @@
 let
   defaultFont = "Noto";
   liveDir = dir: config.lib.file.mkOutOfStoreSymlink "/home/me/.config/home-manager/users/me/${dir}";
+  llamaCpp = {
+    host = "127.0.0.1";
+    # 8080 collides with project dev servers.
+    port = 9931;
+    alias = "gemma-4-26b-a4b";
+    # Keep 128k until OpenCode's initial prompt is smaller (previously 37k).
+    # Gemma's MoE and sliding-window attention reduce compute and KV costs.
+    # Weights, KV, checkpoints and compute buffers still share RAM with the OS.
+    contextSize = 131072;
+  };
   yazi-theme = pkgs.fetchFromGitHub {
     owner = "rose-pine";
     repo = "yazi";
@@ -559,17 +569,15 @@ in
           buffer = "15%";
         };
         providers = {
-          # The local endpoint is available when the opt-in llama-cpp service is enabled.
+          # Start the local endpoint with systemctl --user start llama-cpp.
           "llama.cpp" = {
             package = "@opencode/ai/providers/openai-compatible";
             name = "llama.cpp (local)";
             settings = {
-              # Must match services.llama-cpp.settings.port in hosts/nixtab.
-              baseURL = "http://127.0.0.1:9931/v1";
+              baseURL = "http://${llamaCpp.host}:${toString llamaCpp.port}/v1";
             };
             models = {
-              # Must match services.llama-cpp.settings.alias.
-              "gemma-4-26b-a4b" = {
+              ${llamaCpp.alias} = {
                 name = "Gemma 4 26B-A4B QAT UD-Q4_K_XL (local)";
                 capabilities = {
                   tools = true;
@@ -577,8 +585,7 @@ in
                   output = [ "text" ];
                 };
                 limit = {
-                  # Must match services.llama-cpp.settings.ctx-size.
-                  context = 131072;
+                  context = llamaCpp.contextSize;
                   output = 8192;
                 };
               };
@@ -675,44 +682,117 @@ in
     };
   };
 
-  systemd.user.services.comfyui = {
-    Unit.Description = "ComfyUI";
-    # No WantedBy: start explicitly when needed and stop to release model memory.
-    Service = {
-      ExecStart = lib.escapeShellArgs [
-        (lib.getExe pkgs.comfyui)
-        "--listen=0.0.0.0"
-        "--port=8188"
-        # The legacy Manager UI includes its server-side Model Manager panel.
-        "--enable-manager-legacy-ui"
-        "--preview-method=auto"
-        "--disable-partner-nodes"
-        # gfx1151 / PyTorch 2.15 / ROCm 7.2: FP32 SDPA fails with
-        # hipErrorNotSupported in Qwen3 prompt encoding. This selects basic
-        # attention for small inputs and split attention for diffusion, on GPU.
-        "--use-split-cross-attention"
-        # Store Qwen3 weights in FP8 (~3.75 GiB); compute uses manual casting.
-        "--fp8_e4m3fn-text-enc"
-        # Soft cache headroom for the desktop and shared CPU/GPU memory.
-        "--cache-ram"
-        "6"
-        "8"
-      ];
-      Environment = [
-        "HIP_VISIBLE_DEVICES=0"
-        # The nixpkgs patch defaults all persistent data to XDG_DATA_HOME/comfyui.
-        "XDG_DATA_HOME=${config.xdg.dataHome}"
-        "XDG_CACHE_HOME=${config.xdg.cacheHome}/comfyui"
-        "PATH=${
-          lib.makeBinPath [
-            pkgs.git
-            pkgs.coreutils
-          ]
-        }"
-      ];
-      CacheDirectory = "comfyui";
-      Restart = "always";
-      RestartSec = 5;
+  systemd = {
+    user = {
+      services = {
+        llama-cpp =
+          let
+            settings = {
+              inherit (llamaCpp) host port alias;
+              # Fetched on first start into ~/.cache/llama-cpp (~13.3 GiB weights).
+              hf-repo = "unsloth/gemma-4-26B-A4B-it-qat-GGUF:UD-Q4_K_XL";
+              # Keep speculation off for the measured Gemma baseline.
+              spec-type = "none";
+              device = "Vulkan0"; # RADV, not llvmpipe
+              n-gpu-layers = 999;
+              flash-attn = "on";
+              jinja = true;
+              # Text only: avoid auto-loading the repo's vision projector.
+              no-mmproj = true;
+              ctx-size = llamaCpp.contextSize;
+              cache-type-k = "q8_0";
+              cache-type-v = "q8_0";
+              # Fail loudly instead of silently offloading layers / shrinking ctx.
+              fit = "off";
+              # Cap thinking per response for interactive latency, not per session.
+              reasoning = "on";
+              reasoning-budget = 4096;
+              parallel = 1;
+              # Reuse the active slot's prefix without retaining extra host-RAM copies.
+              cache-prompt = true;
+              cache-ram = 0;
+              # Bound sliding-window rollback snapshots; fewer may require more prefill.
+              ctx-checkpoints = 4;
+              # Gemma 4 QAT recommended sampling.
+              temp = 1.0;
+              top-p = 0.95;
+              top-k = 64;
+              min-p = 0.0;
+            };
+          in
+          {
+            Unit = {
+              Description = "llama.cpp HTTP server";
+            };
+            # No WantedBy: start explicitly when needed and stop to release model memory.
+            Service = {
+              ExecStart = lib.escapeShellArgs (
+                [
+                  # Vulkan (RADV) uses the GTT heap natively; the HIP path on gfx1151 only
+                  # sees the 4 GiB BIOS carve-out unless GGML_CUDA_ENABLE_UNIFIED_MEMORY=1.
+                  (lib.getExe' pkgs.llama-cpp-vulkan "llama-server")
+                ]
+                ++ lib.cli.toCommandLine (name: {
+                  option = "--${name}";
+                  sep = null;
+                  explicitBool = false;
+                }) settings
+              );
+              Environment = [
+                "AMD_VULKAN_ICD=RADV"
+                "LLAMA_CACHE=${config.xdg.cacheHome}/llama-cpp"
+                # Keep Mesa's shader cache with the model cache.
+                "XDG_CACHE_HOME=${config.xdg.cacheHome}/llama-cpp"
+              ];
+              CacheDirectory = "llama-cpp";
+              Restart = "on-failure";
+              RestartSec = 5;
+            };
+          };
+
+        comfyui = {
+          Unit = {
+            Description = "ComfyUI";
+          };
+          # No WantedBy: start explicitly when needed and stop to release model memory.
+          Service = {
+            ExecStart = lib.escapeShellArgs [
+              (lib.getExe pkgs.comfyui)
+              "--listen=0.0.0.0"
+              "--port=8188"
+              # The legacy Manager UI includes its server-side Model Manager panel.
+              "--enable-manager-legacy-ui"
+              "--preview-method=auto"
+              "--disable-partner-nodes"
+              # gfx1151 / PyTorch 2.15 / ROCm 7.2: FP32 SDPA fails with
+              # hipErrorNotSupported in Qwen3 prompt encoding. This selects basic
+              # attention for small inputs and split attention for diffusion, on GPU.
+              "--use-split-cross-attention"
+              # Store Qwen3 weights in FP8 (~3.75 GiB); compute uses manual casting.
+              "--fp8_e4m3fn-text-enc"
+              # Soft cache headroom for the desktop and shared CPU/GPU memory.
+              "--cache-ram"
+              "6"
+              "8"
+            ];
+            Environment = [
+              "HIP_VISIBLE_DEVICES=0"
+              # The nixpkgs patch defaults all persistent data to XDG_DATA_HOME/comfyui.
+              "XDG_DATA_HOME=${config.xdg.dataHome}"
+              "XDG_CACHE_HOME=${config.xdg.cacheHome}/comfyui"
+              "PATH=${
+                lib.makeBinPath [
+                  pkgs.git
+                  pkgs.coreutils
+                ]
+              }"
+            ];
+            CacheDirectory = "comfyui";
+            Restart = "always";
+            RestartSec = 5;
+          };
+        };
+      };
     };
   };
 

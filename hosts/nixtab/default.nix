@@ -1,5 +1,4 @@
 {
-  config,
   pkgs,
   lib,
   users,
@@ -208,20 +207,6 @@
   systemd = {
     services = {
       supergfxd.path = [ pkgs.pciutils ];
-      # At boot the module's default ordering (network.target) let llama-server
-      # start while amdgpu was still probing, so neither Vulkan nor ROCm saw the
-      # GPU. Wait for udev to finish coldplug and retry quickly if it still races.
-      llama-cpp = lib.mkIf config.services.llama-cpp.enable {
-        wants = [ "systemd-udev-settle.service" ];
-        after = [ "systemd-udev-settle.service" ];
-        serviceConfig.RestartSec = lib.mkForce 5;
-        environment = {
-          # System services do not inherit environment.variables from login shells.
-          AMD_VULKAN_ICD = "RADV";
-          # DynamicUser has no writable home for Mesa's shader cache.
-          XDG_CACHE_HOME = "/var/cache/llama-cpp";
-        };
-      };
       xhci-resume-fix =
         let
           dev = "0000:c4:00.4";
@@ -321,52 +306,6 @@
     };
     blueman = {
       enable = true;
-    };
-    llama-cpp = {
-      # Opt-in: retain the Gemma baseline, but leave shared RAM free when unused.
-      enable = false;
-      # Vulkan (RADV) uses the GTT heap natively; the HIP path on gfx1151 only
-      # sees the 4 GiB BIOS carve-out unless GGML_CUDA_ENABLE_UNIFIED_MEMORY=1.
-      package = pkgs.llama-cpp-vulkan;
-      settings = {
-        # 8080 collides with project dev servers.
-        # Must match the opencode provider baseURL in users/me/home.nix.
-        port = 9931;
-        # Must match the opencode model ID in users/me/home.nix.
-        alias = "gemma-4-26b-a4b";
-        # Fetched on first start into /var/cache/llama-cpp (~13.3 GiB weights).
-        hf-repo = "unsloth/gemma-4-26B-A4B-it-qat-GGUF:UD-Q4_K_XL";
-        # Keep speculation off for the measured Gemma baseline.
-        spec-type = "none";
-        device = "Vulkan0"; # RADV, not llvmpipe
-        n-gpu-layers = 999;
-        flash-attn = "on";
-        jinja = true;
-        # Text only: avoid auto-loading the repo's vision projector.
-        no-mmproj = true;
-        # Keep 128k until OpenCode's initial prompt is smaller (previously 37k).
-        # Gemma's MoE and sliding-window attention reduce compute and KV costs.
-        # Weights, KV, checkpoints and compute buffers still share RAM with the OS.
-        ctx-size = 131072;
-        cache-type-k = "q8_0";
-        cache-type-v = "q8_0";
-        # Fail loudly instead of silently offloading layers / shrinking ctx.
-        fit = "off";
-        # Cap thinking per response for interactive latency, not per session.
-        reasoning = "on";
-        reasoning-budget = 4096;
-        parallel = 1;
-        # Reuse the active slot's prefix without retaining extra host-RAM copies.
-        cache-prompt = true;
-        cache-ram = 0;
-        # Bound sliding-window rollback snapshots; fewer may require more prefill.
-        ctx-checkpoints = 4;
-        # Gemma 4 QAT recommended sampling.
-        temp = 1.0;
-        top-p = 0.95;
-        top-k = 64;
-        min-p = 0.0;
-      };
     };
   };
 
