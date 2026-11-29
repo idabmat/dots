@@ -459,7 +459,6 @@ in
         csvview-nvim
         rose-pine
         gitsigns-nvim
-        gitsigns-nvim
         hardtime-nvim
         lualine-nvim
         luasnip
