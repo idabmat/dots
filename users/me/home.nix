@@ -570,6 +570,10 @@ in
         };
       };
     };
+    claude-code = {
+      enable = true;
+      enableMcpIntegration = true;
+    };
     opencode = {
       enable = true;
       enableMcpIntegration = true;
