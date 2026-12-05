@@ -99,6 +99,9 @@ in
 
       # Virtualization
       quickemu
+
+      # Harness
+      amp-cli
     ];
     pointerCursor = {
       enable = true;
