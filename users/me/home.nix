@@ -23,19 +23,19 @@ let
   yazi-theme = pkgs.fetchFromGitHub {
     owner = "rose-pine";
     repo = "yazi";
-    rev = "main";
+    rev = "c89d745573d4fcfe0550fe6646f9f9ab1c0e51db";
     sha256 = "sha256-9e3dXViWl1rK9BPrGAFfs9ZL/tsG6Njz6ksuU6AIrFY=";
   };
   lsd-theme = pkgs.fetchFromGitHub {
     owner = "nolight132";
     repo = "rose-pine-lsd";
-    rev = "main";
+    rev = "d2198e814c5bf11813e6ec7e27501413ed9ed3c1";
     sha256 = "sha256-Vbzt2aSnyGZZ42gUNmPWVvewjZQ88U3k15xxXxofcNM=";
   };
   rose-pine-icons = pkgs.fetchFromGitHub {
     owner = "Henriquehnnm";
     repo = "rose-pine-icon-theme";
-    rev = "main";
+    rev = "51c07b246f08fce01ac33a724c735e90629e8ae5";
     sha256 = "sha256-/CGj07sgM4kGQVRSW//tyYrRzh5puPTONLxWPNzeZNM=";
   };
 in
