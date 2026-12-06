@@ -171,7 +171,6 @@
         "input"
         "networkmanager"
         "wheel"
-        "docker"
       ];
     }) users;
   };
@@ -215,7 +214,6 @@
 
   systemd = {
     services = {
-      supergfxd.path = [ pkgs.pciutils ];
       xhci-resume-fix =
         let
           dev = "0000:c4:00.4";
@@ -254,9 +252,6 @@
   };
 
   services = {
-    supergfxd = {
-      enable = true;
-    };
     upower = {
       enable = true;
     };
