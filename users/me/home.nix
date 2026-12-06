@@ -319,7 +319,7 @@ in
       keyMode = "vi";
       shortcut = "a";
       mouse = true;
-      terminal = "screen-256color";
+      terminal = "tmux-256color";
       escapeTime = 0;
       plugins = with pkgs.tmuxPlugins; [
         {

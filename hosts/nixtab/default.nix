@@ -255,6 +255,9 @@
     upower = {
       enable = true;
     };
+    fwupd = {
+      enable = true;
+    };
     asusd = {
       enable = true;
     };
