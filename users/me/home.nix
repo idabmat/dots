@@ -296,6 +296,10 @@ in
     };
     ghostty = {
       enable = true;
+      # Ghostty injects its shell integration itself. The .zshrc hook would also
+      # run inside tmux (which inherits GHOSTTY_RESOURCES_DIR) and corrupt the
+      # p10k prompt by rewriting the newlines in PS1.
+      enableZshIntegration = false;
       settings = {
         window-decoration = false;
         gtk-tabs-location = "bottom";
