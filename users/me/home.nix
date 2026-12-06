@@ -231,18 +231,18 @@ in
         user = {
           email = "igor@talimhq.com";
           name = "Igor de Alcantara Barroso";
-          github = {
-            user = "idabmat";
-          };
-          pull = {
-            rebase = false;
-          };
-          merge = {
-            confictstyle = "diff3";
-          };
-          init = {
-            defaultBranch = "main";
-          };
+        };
+        github = {
+          user = "idabmat";
+        };
+        pull = {
+          rebase = false;
+        };
+        merge = {
+          conflictstyle = "diff3";
+        };
+        init = {
+          defaultBranch = "main";
         };
       };
       enable = true;
