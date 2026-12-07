@@ -161,8 +161,36 @@
       enable = true;
     };
     pam = {
+      u2f = {
+        settings = {
+          # Registered with `pamu2fcfg`; holds only public key data.
+          authfile = "${./u2f_keys}";
+        };
+      };
       services = {
-        hyprlock = { };
+        # Unlocking needs the password, then a YubiKey touch. hyprlock runs
+        # PAM as soon as it locks, so ask for the password first and stop on
+        # a wrong one; only then wait for the touch.
+        hyprlock = {
+          u2f = {
+            enable = true;
+            control = "required";
+          };
+          rules = {
+            auth = {
+              unix = {
+                control = lib.mkForce "requisite";
+              };
+              u2f = {
+                order = config.security.pam.services.hyprlock.rules.auth.unix.order + 10;
+              };
+              # Both factors are required, so nothing may fall through to deny.
+              deny = {
+                enable = false;
+              };
+            };
+          };
+        };
       };
     };
   };
