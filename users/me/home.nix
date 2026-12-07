@@ -83,7 +83,6 @@ in
 
       # Desktop and touch input
       hyprgrass.packages.${pkgs.stdenv.hostPlatform.system}.default
-      iio-hyprland
       nwg-drawer
       swaynotificationcenter
       wvkbd
@@ -714,6 +713,24 @@ in
   systemd = {
     user = {
       services = {
+        # iio-hyprland exits when iio-sensor-proxy restarts (e.g. when the
+        # sensor is rebound after resume), so let systemd bring it back.
+        iio-hyprland = {
+          Unit = {
+            Description = "Rotate the built-in display from the accelerometer";
+            After = [ "graphical-session.target" ];
+            PartOf = [ "graphical-session.target" ];
+          };
+          Service = {
+            ExecStart = lib.getExe pkgs.iio-hyprland;
+            Restart = "always";
+            RestartSec = 2;
+          };
+          Install = {
+            WantedBy = [ "graphical-session.target" ];
+          };
+        };
+
         llama-cpp =
           let
             settings = {

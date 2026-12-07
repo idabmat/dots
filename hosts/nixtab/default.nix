@@ -128,6 +128,15 @@
     };
   };
 
+  powerManagement = {
+    # The ITE8353 sensor hub (accelerometer) stops reporting after resume;
+    # rebinding its driver brings it back.
+    resumeCommands = ''
+      echo i2c-ITE8353:00 > /sys/bus/i2c/drivers/i2c_hid_acpi/unbind
+      echo i2c-ITE8353:00 > /sys/bus/i2c/drivers/i2c_hid_acpi/bind
+    '';
+  };
+
   networking = {
     hostName = "nixtab";
     networkmanager = {
