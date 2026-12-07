@@ -129,6 +129,8 @@ hl.bind(mainMod .. " + X", hl.dsp.window.fullscreen({ action = "toggle" }))
 hl.bind(mainMod .. " + Z", hl.dsp.exec_cmd("chromium --profile-directory=Work"))
 hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd("ghostty"))
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("swaync-client -t"))
+-- Side button on the ROG Flow Z13 (KEY_PROG3 from "Asus WMI hotkeys").
+hl.bind("XF86Launch3", hl.dsp.exec_cmd("pkill -RTMIN -x wvkbd-mobintl"))
 
 ---- MOUSE ----
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
