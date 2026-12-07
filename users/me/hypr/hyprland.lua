@@ -7,7 +7,7 @@ dofile("/home/me/.config/hypr/hyprgrass.lua")
 ---- MONITORS ----
 ------------------
 hl.monitor({
-  output = "desc:Tianma Microelectronics Ltd. TL134ADXP03",
+  output = "eDP-1",
   mode = "2560x1600@180",
   position = "0x0",
   scale = 1,
