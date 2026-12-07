@@ -758,7 +758,7 @@ in
               ExecStart = lib.escapeShellArgs (
                 [
                   # Vulkan (RADV) uses the GTT heap natively; the HIP path on gfx1151 only
-                  # sees the 4 GiB BIOS carve-out unless GGML_CUDA_ENABLE_UNIFIED_MEMORY=1.
+                  # sees the BIOS carve-out (512 MiB) unless GGML_CUDA_ENABLE_UNIFIED_MEMORY=1.
                   (lib.getExe' pkgs.llama-cpp-vulkan "llama-server")
                 ]
                 ++ lib.cli.toCommandLine (name: {

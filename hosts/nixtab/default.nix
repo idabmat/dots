@@ -77,24 +77,22 @@
     };
     kernelPackages = pkgs.linuxPackages_latest;
     kernelParams = [
-      "amd_pstate=active"
       # Strix Halo: let the iGPU map 20 GiB of system RAM as GTT (pages × 4 KiB).
       # The default (~13.5 GiB) leaves too little room for model weights + KV.
       # This is an allocation limit, not extra RAM; the CPU and GPU share 32 GiB.
       # amdgpu.gttsize is deprecated upstream in favour of this knob.
+      # The BIOS GPU reservation (VRAM) is expected to be 512 MiB, leaving GTT
+      # as almost all GPU memory. The firmware sometimes resets it to 4 GiB;
+      # `journalctl -k -g 'Detected VRAM'` shows the value for the current boot.
       "ttm.pages_limit=5242880"
     ];
     initrd = {
-      kernelModules = [
-        "vfat"
-        "nls_cp437"
-        "nls_iso8859-1"
-        "usbhid"
-      ];
       luks = {
         devices = {
           "nixos-enc" = {
-            device = "/dev/nvme0n1p2";
+            device = "/dev/disk/by-uuid/43931b47-72ca-4df4-ad1f-f4cd9b0c21d1";
+            # Without this the weekly fstrim cannot reach the root filesystem.
+            allowDiscards = true;
             crypttabExtraOpts = [ "fido2-device=auto" ];
           };
         };
@@ -111,7 +109,6 @@
     bluetooth = {
       enable = true;
       powerOnBoot = true;
-      package = pkgs.bluez;
     };
     xpadneo = {
       enable = true;
@@ -135,9 +132,6 @@
     hostName = "nixtab";
     networkmanager = {
       enable = true;
-    };
-    firewall = {
-      checkReversePath = "loose";
     };
   };
 
@@ -185,9 +179,6 @@
     shells = with pkgs; [
       zsh
     ];
-    variables = {
-      AMD_VULKAN_ICD = "RADV";
-    };
   };
 
   programs = {
@@ -218,6 +209,11 @@
     };
     fwupd = {
       enable = true;
+    };
+    hardware = {
+      bolt = {
+        enable = true;
+      };
     };
     asusd = {
       enable = true;
