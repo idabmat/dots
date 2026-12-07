@@ -252,6 +252,12 @@
           command = "${pkgs.tuigreet}/bin/tuigreet --time --remember-session --sessions ${config.services.displayManager.sessionData.desktops}/share/wayland-sessions";
           user = "greeter";
         };
+        # Log the host's single user straight into Hyprland once per boot;
+        # logging out falls back to tuigreet. The LUKS unlock still guards boot.
+        initial_session = {
+          command = "${config.programs.uwsm.package}/bin/uwsm start hyprland-uwsm.desktop";
+          user = lib.head (lib.attrNames users);
+        };
       };
     };
     pcscd = {
