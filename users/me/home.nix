@@ -830,7 +830,9 @@ in
       enable = true;
       enableSshSupport = true;
       pinentry = {
-        package = pkgs.pinentry-tty;
+        # A window on the desktop: prompts raised by programs without their own
+        # terminal stay answerable. Falls back to curses when no display is set.
+        package = pkgs.pinentry-qt;
       };
     };
     hyprpaper = {
