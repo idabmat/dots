@@ -265,6 +265,22 @@ in
         disable-ccid = true;
       };
     };
+    ssh = {
+      enable = true;
+      enableDefaultConfig = false;
+      settings = {
+        "*" = {
+          # Post-quantum hybrid key exchange only: refuse servers that would
+          # fall back to classical ECDH (harvest now, decrypt later).
+          # The @openssh.com name covers OpenSSH 8.5 to 9.8 servers.
+          KexAlgorithms = [
+            "mlkem768x25519-sha256"
+            "sntrup761x25519-sha512"
+            "sntrup761x25519-sha512@openssh.com"
+          ];
+        };
+      };
+    };
     zsh = {
       enable = true;
       shellAliases = {
