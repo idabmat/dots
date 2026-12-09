@@ -101,6 +101,10 @@ in
 
       # Harness
       amp-cli
+      (callPackage ./amp-desktop.nix {
+        # The monitors run at scale 1, so scale the app like Chromium below.
+        commandLineArgs = "--force-device-scale-factor=1.6";
+      })
     ];
     pointerCursor = {
       enable = true;
