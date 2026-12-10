@@ -310,6 +310,19 @@
             KERNEL=="hidraw*", SUBSYSTEM=="hidraw", DRIVERS=="xpadneo", TAG-="uaccess", MODE="0600"
           '';
         })
+        # OpenFlow (users/me/openflow.nix) opens each half of the Naya Create
+        # (vendor 37d1) as a USB serial port, which belongs to root and dialout.
+        # These are the lines of upstream's build/linux/70-openflow.rules: keep
+        # ModemManager from probing the keyboard, and give the seat user access.
+        # Must sort before 73-seat-late.rules (uaccess builtin).
+        (pkgs.writeTextFile {
+          name = "openflow-udev-rules";
+          destination = "/etc/udev/rules.d/70-openflow.rules";
+          text = ''
+            ACTION!="remove", SUBSYSTEMS=="usb", ATTRS{idVendor}=="37d1", ENV{ID_MM_DEVICE_IGNORE}="1"
+            ACTION!="remove", SUBSYSTEM=="tty", ATTRS{idVendor}=="37d1", TAG+="uaccess"
+          '';
+        })
       ];
     };
     blueman = {
