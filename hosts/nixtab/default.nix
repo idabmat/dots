@@ -78,14 +78,15 @@
     };
     kernelPackages = pkgs.linuxPackages_latest;
     kernelParams = [
-      # Strix Halo: let the iGPU map 20 GiB of system RAM as GTT (pages × 4 KiB).
+      # Strix Halo: let the iGPU map 24 GiB of system RAM as GTT (pages × 4 KiB).
       # The default (~13.5 GiB) leaves too little room for model weights + KV.
       # This is an allocation limit, not extra RAM; the CPU and GPU share 32 GiB.
+      # With a model loaded, ~6.5 GiB remains for the desktop; the rest swaps.
       # amdgpu.gttsize is deprecated upstream in favour of this knob.
       # The BIOS GPU reservation (VRAM) is expected to be 512 MiB, leaving GTT
       # as almost all GPU memory. The firmware sometimes resets it to 4 GiB;
       # `journalctl -k -g 'Detected VRAM'` shows the value for the current boot.
-      "ttm.pages_limit=5242880"
+      "ttm.pages_limit=6291456"
     ];
     initrd = {
       luks = {

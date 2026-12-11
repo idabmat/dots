@@ -14,11 +14,11 @@ let
     host = "127.0.0.1";
     # 8080 collides with project dev servers.
     port = 9931;
-    alias = "gemma-4-26b-a4b";
-    # Keep 128k until OpenCode's initial prompt is smaller (previously 37k).
-    # Gemma's MoE and sliding-window attention reduce compute and KV costs.
+    alias = "qwen4-35b-a3b";
+    # Only 10 of Qwen4's 40 layers keep a KV cache: ~11.5 KiB/token at q8_0.
+    # 192k fits beside the IQ4_XS weights in the 24 GiB GTT limit.
     # Weights, KV, checkpoints and compute buffers still share RAM with the OS.
-    contextSize = 131072;
+    contextSize = 196608;
   };
   yazi-theme = pkgs.fetchFromGitHub {
     owner = "rose-pine";
@@ -632,7 +632,7 @@ in
             };
             models = {
               ${llamaCpp.alias} = {
-                name = "Gemma 4 26B-A4B QAT UD-Q4_K_XL (local)";
+                name = "Qwen4 35B-A3B UD-IQ4_XS (local)";
                 capabilities = {
                   tools = true;
                   input = [ "text" ];
@@ -761,10 +761,13 @@ in
           let
             settings = {
               inherit (llamaCpp) host port alias;
-              # Fetched on first start into ~/.cache/llama-cpp (~13.3 GiB weights).
-              hf-repo = "unsloth/gemma-4-26B-A4B-it-qat-GGUF:UD-Q4_K_XL";
-              # Keep speculation off for the measured Gemma baseline.
-              spec-type = "none";
+              # Fetched on first start into ~/.cache/llama-cpp: 19.1 GiB core weights
+              # plus a 10.7 GiB n-gram embedding ("engram") table in the second split.
+              hf-repo = "unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS";
+              # Keep the engram table in system RAM (mmapped), not in the GTT budget.
+              override-tensor = "per_layer_token_embd=CPU";
+              # Every quant includes Qwen4's MTP head; use it to draft tokens.
+              spec-type = "draft-mtp";
               device = "Vulkan0"; # RADV, not llvmpipe
               n-gpu-layers = 999;
               flash-attn = "on";
@@ -783,12 +786,12 @@ in
               # Reuse the active slot's prefix without retaining extra host-RAM copies.
               cache-prompt = true;
               cache-ram = 0;
-              # Bound sliding-window rollback snapshots; fewer may require more prefill.
+              # Bound linear-attention state snapshots; fewer may require more prefill.
               ctx-checkpoints = 4;
-              # Gemma 4 QAT recommended sampling.
+              # Qwen4 recommended thinking-mode sampling.
               temp = 1.0;
               top-p = 0.95;
-              top-k = 64;
+              top-k = 20;
               min-p = 0.0;
             };
           in
