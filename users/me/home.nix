@@ -444,6 +444,7 @@ in
         { id = "nngceckbapebfimnlniiiahkandclblb"; } # bitwarden
         { id = "ncibgoaomkmdpilpocfeponihegamlic"; } # web eid
         { id = "bkdgflcldnnnapblkhphbgpggdiikppg"; } # duckduckgo
+        { id = "cnclkfmjefmdhpdelbalcjohfnnkccja"; } # linear
       ];
       nativeMessagingHosts = [ pkgs.web-eid-app ];
     };
