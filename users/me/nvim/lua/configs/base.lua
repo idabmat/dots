@@ -58,7 +58,7 @@ for k, v in pairs(options) do
 end
 
 vim.opt.formatoptions:remove({ 't' })
-vim.opt.complete:append({ kspell = true })  -- Autocomplete with dictionary words when spell check is on
+vim.opt.complete:append({ 'kspell' })       -- Autocomplete with dictionary words when spell check is on
 vim.opt.diffopt:append({ vertical = true }) -- Always use vertical diffs
 
 -- Persistent Undo
