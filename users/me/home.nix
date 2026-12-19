@@ -82,24 +82,7 @@ in
       playerctl
 
       # Desktop and touch input
-      # Remove once hyprgrass adopts Hyprland's namespaced manager APIs.
-      (hyprgrass.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
-        postPatch = (old.postPatch or "") + ''
-          substituteInPlace src/*.{cpp,hpp} \
-            --replace-quiet 'src/managers/input/' 'src/input/' \
-            --replace-quiet 'CTrackpadGestures' 'Input::Trackpad::CTrackpadGestures' \
-            --replace-quiet 'g_pTrackpadGestures' 'Input::Trackpad::gestures()' \
-            --replace-quiet 'g_pInputManager' 'Input::mgr()'
-          substituteInPlace src/GestureManager.cpp \
-            --replace-fail 'src/managers/SeatManager.hpp' 'src/seat/SeatManager.hpp' \
-            --replace-fail 'src/managers/fullscreen/' 'src/fullscreen/' \
-            --replace-fail 'g_pCompositor' 'Core::compositor()' \
-            --replace-fail 'g_pSessionLockManager' 'SessionLock::mgr()' \
-            --replace-fail 'g_layoutManager' 'Layout::mgr()' \
-            --replace-fail 'g_pUnifiedWorkspaceSwipe' 'Input::workspaceSwipe()' \
-            --replace-fail 'g_pSeatManager' 'Seat::mgr()'
-        '';
-      }))
+      hyprgrass.packages.${pkgs.stdenv.hostPlatform.system}.default
       nwg-drawer
       swaynotificationcenter
       wvkbd

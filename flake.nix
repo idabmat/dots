@@ -16,7 +16,8 @@
       url = "github:hyprwm/Hyprland";
     };
     hyprgrass = {
-      url = "github:horriblename/hyprgrass";
+      # Switch back to horriblename/hyprgrass once horriblename/hyprgrass#463 is merged.
+      url = "github:idabmat/hyprgrass/include-window-hpp";
       inputs.hyprland.follows = "hyprland";
     };
   };
