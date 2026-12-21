@@ -121,11 +121,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797631142,
-        "narHash": "sha256-c9rrvbLgGgexQwot/5DPVymKy+qTZk0YuGo+g38OV9I=",
+        "lastModified": 1797815796,
+        "narHash": "sha256-DVhh6FBWhNCP/NzgtHKktI8FXm163JDjpX1DCwShFcg=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "6249d08823f93dc35cb6fdfaeab58acce9de216a",
+        "rev": "1292bd7ad19090ec8257dbbc5ad5eda19e065f0a",
         "type": "github"
       },
       "original": {
@@ -204,16 +204,15 @@
         ]
       },
       "locked": {
-        "lastModified": 1797686802,
-        "narHash": "sha256-3UdD2eTJ1Ou8y3bTjEccKFuKZtYxN0clAEZOKwE1i+k=",
-        "owner": "idabmat",
+        "lastModified": 1797858658,
+        "narHash": "sha256-D1kix7n3sHpN0iJtwMgtqpQ0pMOIZizzvR0gJet/K0o=",
+        "owner": "horriblename",
         "repo": "hyprgrass",
-        "rev": "585e65f16ce28b87c851ec2e6ac3d5c518931cb3",
+        "rev": "19da8e7129efc3bc6b9bdc978bf10134531080ce",
         "type": "github"
       },
       "original": {
-        "owner": "idabmat",
-        "ref": "include-window-hpp",
+        "owner": "horriblename",
         "repo": "hyprgrass",
         "type": "github"
       }
@@ -237,11 +236,11 @@
         "xdph": "xdph"
       },
       "locked": {
-        "lastModified": 1797683236,
-        "narHash": "sha256-FiI4mQjHQtdrmDgjf5IEzBP8Dh9+5RdaqlvADNQjcrs=",
+        "lastModified": 1797870083,
+        "narHash": "sha256-gDZU8wyeBQxP0kaqUo3mJYF6uiOvGnvV7W5FKgIlWOs=",
         "owner": "hyprwm",
         "repo": "Hyprland",
-        "rev": "e4783b188d2108892337a4c858d3430001c06e73",
+        "rev": "f8f9425637746880df0a23662c4d892e9ed86c6e",
         "type": "github"
       },
       "original": {
