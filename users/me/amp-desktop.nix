@@ -47,16 +47,17 @@
 
 # Amp publishes the app only as packages for apt, dnf and the AUR. This
 # repackages the .deb the way the AUR package does.
+let
+  # To update, run ./update-amp.sh.
+  pin = (lib.importJSON ./amp-versions.json).amp-desktop;
+in
 stdenv.mkDerivation (finalAttrs: {
   pname = "amp-desktop";
-  # To update: take Version and SHA256 from the signed apt index,
-  # https://static.ampcode.com/linux/dists/stable/main/binary-amd64/Packages
-  # and convert the hash with `nix hash convert --hash-algo sha256 --to sri`.
-  version = "0.1.29966990";
+  inherit (pin) version;
 
   src = fetchurl {
     url = "https://static.ampcode.com/linux/${finalAttrs.version}/amp-desktop-${finalAttrs.version}-amd64.deb";
-    hash = "sha256-KFKfvoDHRqBq/6rxCdQnm5mxpO0MTWp8+dZ8MCKNNNU=";
+    inherit (pin) hash;
   };
 
   nativeBuildInputs = [
