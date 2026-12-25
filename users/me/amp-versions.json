@@ -1,10 +1,10 @@
 {
   "amp-cli": {
-    "version": "0.0.1798027261-ge3be1b",
-    "hash": "sha256-IPimCjF/VyVy5bzyYvQqPv6fR7fhaL5ZuBf7IQyTYC0="
+    "version": "0.0.1798200054-gda733e",
+    "hash": "sha256-LCVfIJzNMn3E08iNu9ROPJUoESZqDCc1vUmljmrQJbY="
   },
   "amp-desktop": {
-    "version": "0.1.29966990",
-    "hash": "sha256-KFKfvoDHRqBq/6rxCdQnm5mxpO0MTWp8+dZ8MCKNNNU="
+    "version": "0.1.29969401",
+    "hash": "sha256-IBmJ1B0KiFrXLxP+5m1GwbefMjDI0xQMy3sXDXOf22E="
   }
 }
