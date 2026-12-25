@@ -16,7 +16,7 @@
       url = "github:hyprwm/Hyprland";
     };
     hyprgrass = {
-      url = "github:idabmat/hyprgrass/keybinds-invocation-state";
+      url = "github:horriblename/hyprgrass";
       inputs.hyprland.follows = "hyprland";
     };
   };
