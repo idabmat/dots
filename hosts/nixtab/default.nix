@@ -18,6 +18,32 @@
         ashell = prev.ashell.overrideAttrs (old: {
           buildInputs = (old.buildInputs or [ ]) ++ [ final.aws-lc ];
         });
+        # llama.cpp 1.2.0 downloads Shaderc while building the Vulkan backend, which the
+        # sandbox blocks. Prefetch the pinned sources as upstream's .devops/nix/package.nix
+        # does; drop once nixpkgs sets GGML_VULKAN_SHADERC_SOURCE_DIR itself.
+        llama-cpp-vulkan = prev.llama-cpp-vulkan.overrideAttrs (
+          old:
+          let
+            archives = lib.mapAttrs (_: final.fetchurl) (
+              lib.importJSON "${old.src}/ggml/src/ggml-vulkan/cmake/shaderc/sources.json"
+            );
+            shadercSources = final.runCommand "ggml-vulkan-shaderc-sources" { } ''
+              unpack() {
+                mkdir -p "$2"
+                tar -xzf "$1" --strip-components=1 -C "$2"
+              }
+              unpack ${archives.shaderc} "$out"
+              unpack ${archives.glslang} "$out/third_party/glslang"
+              unpack ${archives.spirv-tools} "$out/third_party/spirv-tools"
+              unpack ${archives.spirv-headers} "$out/third_party/spirv-headers"
+            '';
+          in
+          {
+            cmakeFlags = (old.cmakeFlags or [ ]) ++ [
+              (lib.cmakeFeature "GGML_VULKAN_SHADERC_SOURCE_DIR" "${shadercSources}")
+            ];
+          }
+        );
         # Shared with the Home Manager user service; uses this host's ROCm PyTorch.
         comfyui =
           (prev.comfyui.override {
