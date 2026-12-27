@@ -804,8 +804,8 @@ in
             Service = {
               ExecStart = lib.escapeShellArgs (
                 [
-                  # Vulkan (RADV) uses the GTT heap natively; the HIP path on gfx1151 only
-                  # sees the BIOS carve-out (512 MiB) unless GGML_CUDA_ENABLE_UNIFIED_MEMORY=1.
+                  # Vulkan (RADV): on gfx1151 both it and HIP see the 24 GiB GTT heap, but
+                  # Vulkan generates tokens ~35% faster (49 vs 36 t/s in llama-bench).
                   (lib.getExe' pkgs.llama-cpp-vulkan "llama-server")
                 ]
                 ++ lib.cli.toCommandLine (name: {
