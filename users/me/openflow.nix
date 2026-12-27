@@ -3,6 +3,7 @@
   appimageTools,
   buildFHSEnv,
   fetchurl,
+  imagemagick,
 
   # Extra Chromium flags for every launch, such as a scale factor
   commandLineArgs ? "",
@@ -44,8 +45,11 @@ buildFHSEnv (
       install -Dm444 ${contents}/openflow.desktop $out/share/applications/openflow.desktop
       substituteInPlace $out/share/applications/openflow.desktop \
         --replace-fail 'Exec=AppRun --no-sandbox %U' 'Exec=openflow %U'
-      mkdir -p $out/share/icons
-      cp -r ${contents}/usr/share/icons/hicolor $out/share/icons/
+      # The AppImage ships only a 1024x1024 icon, a size the hicolor theme
+      # does not list, so icon lookups never find it.
+      mkdir -p $out/share/icons/hicolor/512x512/apps
+      ${lib.getExe imagemagick} ${contents}/usr/share/icons/hicolor/1024x1024/apps/openflow.png \
+        -resize 512x512 $out/share/icons/hicolor/512x512/apps/openflow.png
     '';
 
     meta = {
