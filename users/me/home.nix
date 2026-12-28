@@ -14,11 +14,10 @@ let
     host = "127.0.0.1";
     # 8080 collides with project dev servers.
     port = 9931;
-    alias = "qwen4-35b-a3b";
-    # Only 10 of Qwen4's 40 layers keep a KV cache: ~11.5 KiB/token at q8_0.
-    # 192k fits beside the IQ4_XS weights in the 24 GiB GTT limit.
-    # Weights, KV, checkpoints and compute buffers still share RAM with the OS.
-    contextSize = 196608;
+    alias = "qwen3-vl:8b";
+    # ~78 KiB/token at q8_0 (36 layers, 8 KV heads): 32k takes ~2.5 GiB beside
+    # ~6 GiB of weights and projector.
+    contextSize = 32768;
   };
   yazi-theme = pkgs.fetchFromGitHub {
     owner = "rose-pine";
@@ -502,7 +501,6 @@ in
         dofile(vim.fn.expand("~/.config/my-nvim/init.lua"))
       '';
       plugins = with pkgs.vimPlugins; [
-        codecompanion-nvim
         cmp-buffer
         cmp-cmdline
         cmp-path
@@ -606,48 +604,6 @@ in
     claude-code = {
       enable = true;
       enableMcpIntegration = true;
-    };
-    opencode = {
-      enable = true;
-      enableMcpIntegration = true;
-      cli = {
-        theme = {
-          name = "rosepine";
-        };
-      };
-      settings = {
-        compaction = {
-          auto = false;
-          keep = {
-            tokens = 15000;
-          };
-          buffer = "15%";
-        };
-        providers = {
-          # Start the local endpoint with systemctl --user start llama-cpp.
-          "llama.cpp" = {
-            package = "@opencode/ai/providers/openai-compatible";
-            name = "llama.cpp (local)";
-            settings = {
-              baseURL = "http://${llamaCpp.host}:${toString llamaCpp.port}/v1";
-            };
-            models = {
-              ${llamaCpp.alias} = {
-                name = "Qwen4 35B-A3B UD-IQ4_XS (local)";
-                capabilities = {
-                  tools = true;
-                  input = [ "text" ];
-                  output = [ "text" ];
-                };
-                limit = {
-                  context = llamaCpp.contextSize;
-                  output = 8192;
-                };
-              };
-            };
-          };
-        };
-      };
     };
     hyprlock = {
       enable = true;
@@ -762,38 +718,29 @@ in
           let
             settings = {
               inherit (llamaCpp) host port alias;
-              # Fetched on first start into ~/.cache/llama-cpp: 19.1 GiB core weights
-              # plus a 10.7 GiB n-gram embedding ("engram") table in the second split.
-              hf-repo = "unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS";
-              # Keep the engram table in system RAM (mmapped), not in the GTT budget.
-              override-tensor = "per_layer_token_embd=CPU";
-              # Every quant includes Qwen4's MTP head; use it to draft tokens.
-              spec-type = "draft-mtp";
+              # Fetched on first start into ~/.cache/llama-cpp: 4.7 GiB weights and
+              # a 0.7 GiB projector, named so -hf does not pick the 1.1 GiB F16 one.
+              hf-repo = "Qwen/Qwen3-VL-8B-Instruct-GGUF:Q4_K_M";
+              mmproj-url = "https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct-GGUF/resolve/main/mmproj-Qwen3VL-8B-Instruct-Q8_0.gguf";
+              # Qwen-VL locates screen elements poorly below 1024 image tokens.
+              image-min-tokens = 1024;
               device = "Vulkan0"; # RADV, not llvmpipe
               n-gpu-layers = 999;
               flash-attn = "on";
               jinja = true;
-              # Text only: avoid auto-loading the repo's vision projector.
-              no-mmproj = true;
               ctx-size = llamaCpp.contextSize;
               cache-type-k = "q8_0";
               cache-type-v = "q8_0";
               # Fail loudly instead of silently offloading layers / shrinking ctx.
               fit = "off";
-              # Cap thinking per response for interactive latency, not per session.
-              reasoning = "on";
-              reasoning-budget = 4096;
               parallel = 1;
               # Reuse the active slot's prefix without retaining extra host-RAM copies.
               cache-prompt = true;
               cache-ram = 0;
-              # Bound linear-attention state snapshots; fewer may require more prefill.
-              ctx-checkpoints = 4;
-              # Qwen4 recommended thinking-mode sampling.
-              temp = 1.0;
-              top-p = 0.95;
+              # The model's generation_config.json sampling.
+              temp = 0.7;
+              top-p = 0.8;
               top-k = 20;
-              min-p = 0.0;
             };
           in
           {

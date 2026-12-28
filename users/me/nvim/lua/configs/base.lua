@@ -122,7 +122,3 @@ vim.keymap.set('n', '<C-n>', ':TmuxNavigateLeft<CR>')
 vim.keymap.set('n', '<C-e>', ':TmuxNavigateDown<CR>')
 vim.keymap.set('n', '<C-i>', ':TmuxNavigateUp<CR>')
 vim.keymap.set('n', '<C-o>', ':TmuxNavigateRight<CR>')
-
-local codecompanion = require('codecompanion')
-vim.keymap.set('n', '<leader>cc', function() codecompanion.chat() end)
-vim.keymap.set('n', '<leader>ca', function() codecompanion.actions() end)
