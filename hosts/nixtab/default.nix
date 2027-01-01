@@ -14,10 +14,6 @@
     };
     overlays = [
       (final: prev: {
-        # Use system aws-lc: https://github.com/NixOS/nixpkgs/issues/570938
-        ashell = prev.ashell.overrideAttrs (old: {
-          buildInputs = (old.buildInputs or [ ]) ++ [ final.aws-lc ];
-        });
         # llama.cpp 1.2.0 downloads Shaderc while building the Vulkan backend, which the
         # sandbox blocks. Prefetch the pinned sources as upstream's .devops/nix/package.nix
         # does; drop once nixpkgs sets GGML_VULKAN_SHADERC_SOURCE_DIR itself.
