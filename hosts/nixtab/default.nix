@@ -279,27 +279,6 @@
     };
   };
 
-  systemd = {
-    tmpfiles = {
-      settings = {
-        # Suspend sometimes hangs and needs a hard reset. pm_trace saves the
-        # last device the suspend or resume code touched in the RTC clock, and
-        # the next boot logs it (`journalctl -b -k -g 'Magic number|hash matches'`).
-        # The RTC keeps ticking, so the hash only survives a reset within about
-        # three minutes of the hang. It also scrambles the clock until NTP
-        # fixes it and makes device suspend synchronous. Remove once the
-        # culprit is found.
-        "10-pm-trace" = {
-          "/sys/power/pm_trace" = {
-            w = {
-              argument = "1";
-            };
-          };
-        };
-      };
-    };
-  };
-
   services = {
     upower = {
       enable = true;
