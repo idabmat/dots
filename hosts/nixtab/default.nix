@@ -14,38 +14,11 @@
     };
     overlays = [
       (final: prev: {
-        # llama.cpp 1.2.0 downloads Shaderc while building the Vulkan backend, which the
-        # sandbox blocks. Prefetch the pinned sources as upstream's .devops/nix/package.nix
-        # does; drop once nixpkgs sets GGML_VULKAN_SHADERC_SOURCE_DIR itself.
         # rocmSupport would also build the unused HIP backend: ~20 min of kernels, and
         # on gfx1151 it generates tokens ~35% slower than Vulkan.
-        llama-cpp-vulkan =
-          (prev.llama-cpp-vulkan.override {
-            llama-cpp = prev.llama-cpp.override { rocmSupport = false; };
-          }).overrideAttrs
-            (
-              old:
-              let
-                archives = lib.mapAttrs (_: final.fetchurl) (
-                  lib.importJSON "${old.src}/ggml/src/ggml-vulkan/cmake/shaderc/sources.json"
-                );
-                shadercSources = final.runCommand "ggml-vulkan-shaderc-sources" { } ''
-                  unpack() {
-                    mkdir -p "$2"
-                    tar -xzf "$1" --strip-components=1 -C "$2"
-                  }
-                  unpack ${archives.shaderc} "$out"
-                  unpack ${archives.glslang} "$out/third_party/glslang"
-                  unpack ${archives.spirv-tools} "$out/third_party/spirv-tools"
-                  unpack ${archives.spirv-headers} "$out/third_party/spirv-headers"
-                '';
-              in
-              {
-                cmakeFlags = (old.cmakeFlags or [ ]) ++ [
-                  (lib.cmakeFeature "GGML_VULKAN_SHADERC_SOURCE_DIR" "${shadercSources}")
-                ];
-              }
-            );
+        llama-cpp-vulkan = prev.llama-cpp-vulkan.override {
+          llama-cpp = prev.llama-cpp.override { rocmSupport = false; };
+        };
         # Shared with the Home Manager user service; uses this host's ROCm PyTorch.
         comfyui =
           (prev.comfyui.override {
